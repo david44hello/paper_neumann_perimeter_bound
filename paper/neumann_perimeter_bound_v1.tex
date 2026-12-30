@@ -1,0 +1,341 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\raggedbottom
+\hypersetup{
+  pdftitle={The Sharp Neumann Perimeter Bound Holds on Every Open Set of Finite Volume and Finite Perimeter, However Rough the Boundary},
+  pdfauthor={Dave Goel}
+}
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\One}{\mathbf 1}
+\newcommand{\HS}{\mathfrak S_2}
+\newcommand{\dd}{\,d}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\Per}{Per}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\makeatletter\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{0.6\baselineskip}{-0.6em}{\normalfont\itshape}}\makeatother
+
+\title[The sharp Neumann perimeter bound]{The Sharp Neumann Perimeter Bound Holds on Every Open Set of Finite Volume and Finite Perimeter, However Rough the Boundary}
+\author{Dave Goel}
+\subjclass[2020]{Primary 35P20; Secondary 35P15, 47A75, 49Q15}
+\keywords{Neumann Laplacian, Riesz means, Weyl law, second term, sets of finite perimeter, reduced boundary, semiclassical inequalities, resolvent comparison}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25810877}{December 30, 2026, 22:35 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/XCKTW.MNSKG}{mathpreprints.org/XCKTW.MNSKG}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+We prove the sharp perimeter bound for the Neumann Riesz means at high energy, as a bound for the lower limit after subtracting the Weyl term, on every open set $\Omega$ of finite positive volume and finite perimeter in $\mathbb{R}^d$, $d\ge2$, with no further condition on its boundary. Let $H_\Omega$ be the Neumann Laplacian and let $P$ be the perimeter of $\Omega$ in the sense of De Giorgi. For every order $\sigma>0$ the difference between $\operatorname{Tr}(E-H_\Omega)_+^\sigma$ and its Weyl term $L_{\sigma,d}|\Omega|E^{\sigma+d/2}$, divided by $E^{\sigma+(d-1)/2}$, has a lower limit of at least $\frac14L_{\sigma,d-1}P$ as $E\to\infty$, where $L_{\sigma,n}$ is the semiclassical constant in dimension $n$. No larger constant is possible, because bounded Lipschitz domains attain this one by a theorem of Frank and Larson. Together with a theorem of Nie for infinite perimeter, this proves Conjecture~8.2 of our earlier paper, for every open set of finite positive volume, of finite or infinite perimeter, and every order $\sigma\ge1$. The bound known before had the fraction $2/\pi^2$ of the sharp constant. The proof constructs an explicit compact operator below the Neumann resolvent. After subtraction of the volume term, the traces of its sufficiently high powers localize at the reduced boundary, where the comparison recovers the reflected resolvent of a half-space as a smoothing parameter tends to zero. A one-sided counting estimate of Nie then gives all positive orders.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/XCKTW.MNSKG}{mathpreprints.org/XCKTW.MNSKG} and \href{https://github.com/david44hello/paper_neumann_perimeter_bound/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-30, 22:35 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25810877}{doi:10.5281/zenodo.25810877} (latest \href{https://doi.org/10.5281/zenodo.25810876}{25810876}) \textperiodcentered{} \href{https://github.com/david44hello/paper_neumann_perimeter_bound/tree/v1}{GitHub v1}
+\end{itemize}}
+\footnotetext[2]{\raggedright \mathchardef\UrlBigBreakPenalty=10000 \renewcommand{\UrlFont}{\ttfamily\scriptsize}Lean source link (when available): \url{https://github.com/david44hello/paper_neumann_perimeter_bound/tree/main/lean}}
+\setcounter{footnote}{2}
+
+\section{Introduction}
+\subsection{The result}
+For an open set $U\subset\R^d$ let $H_U\ge0$ be the Neumann Laplacian on $U$, the self-adjoint operator in $L^2(U)$ of the closed form $\int_U|\nabla u|^2$ with form domain $H^1(U)$. For $\sigma>0$ and $E>0$ its Riesz mean of order $\sigma$ is
+\[
+ R_\sigma(U,E)=\Tr(E-H_U)_+^\sigma ,\qquad x_+=\max(x,0).
+\]
+If the spectrum of $H_U$ is discrete, this is the sum of $(E-\lambda)^\sigma$ over the eigenvalues $\lambda<E$. We do not assume that it is discrete, and the trace can be infinite. For $\sigma\ge0$ and $n\ge1$ let
+\[
+ L_{\sigma,n}=(2\pi)^{-n}\int_{\{p\in\R^n:\,|p|<1\}}(1-|p|^2)^\sigma\dd p
+\]
+be the semiclassical constant. The perimeter $\Per(\Omega)=|D\One_\Omega|(\R^d)\in[0,\infty]$ is the total variation of the distributional gradient of the indicator $\One_\Omega$. For a bounded set with Lipschitz boundary it is the surface area of the boundary.
+
+By Weyl's law the leading term of $R_\sigma(\Omega,E)$ is $L_{\sigma,d}|\Omega|E^{\sigma+d/2}$ on sufficiently regular sets. We bound the next term from below. For finite perimeter this needs no regularity of the boundary.
+
+\begin{theorem}\label{main}
+Let $d\ge2$ and let $\Omega\subset\R^d$ be open with $0<|\Omega|<\infty$ and finite perimeter $P=\Per(\Omega)$. Then for every $\sigma>0$,
+\[
+ \liminf_{E\to\infty}
+ E^{-\sigma-(d-1)/2}
+ \left(R_\sigma(\Omega,E)-L_{\sigma,d}|\Omega|E^{\sigma+d/2}\right)
+ \ \ge\ \tfrac14 L_{\sigma,d-1}P .
+\]
+If $P=\infty$, the same assertion with right side $+\infty$ holds at least for $\sigma\ge 1/2-10^{-10}/(d\log(2d))$ by \cite[Corollary~1.2, (4)]{Nie}.
+\end{theorem}
+
+The constant is sharp. Frank and Larson \cite[Theorem~1.1]{FL} proved that on every bounded open set with Lipschitz boundary the limit exists, for every $\sigma>0$, and equals $\frac14L_{\sigma,d-1}P$. In \cite[Conjecture~8.2]{G} we conjectured that the lower bound of Theorem~\ref{main} holds for every open set of finite positive volume and every order $\sigma\ge1$. Since $1$ exceeds the threshold for infinite perimeter in Theorem~\ref{main}, both parts together prove this.
+
+\begin{corollary}\label{conj}
+Conjecture~8.2 of \cite{G} holds. For every $d\ge2$, every open $\Omega\subset\R^d$ with $0<|\Omega|<\infty$, of finite or infinite perimeter, and every $\sigma\ge1$,
+\[
+ \liminf_{E\to\infty}
+ E^{-\sigma-(d-1)/2}
+ \left(\Tr(E-H_\Omega)_+^\sigma-L_{\sigma,d}|\Omega|E^{\sigma+d/2}\right)
+ \ \ge\ \tfrac14 L_{\sigma,d-1}\Per(\Omega).
+\]
+\end{corollary}
+
+\subsection{Relation to earlier work}
+Kr\"oger's inequality \cite{Kroger} says that the Weyl term alone is a lower bound for the Neumann Riesz means of order $\sigma=1$, and hence of every order $\sigma\ge1$. This paper is a sequel to \cite{G}, where we improved this inequality by a term of boundary order and obtained the bound of Corollary~\ref{conj} with the fraction $2/\pi^2$ of the sharp constant \cite[(1.6)]{G}. Nie \cite{Nie} extended the Weyl lower bound on arbitrary open sets, with a positive perimeter term, to all orders $\sigma\ge1/2-10^{-10}/(d\log(2d))$. The perimeter term there has a smaller constant, but it already settles the case of infinite perimeter in this range. We use \cite{Nie} twice. The statement for $P=\infty$ is Nie's. For $P<\infty$ the pointwise estimate \cite[Theorem~1.3, (6)]{Nie} enters once, in the last step, where we pass from smooth test functions to Riesz means. The same estimate serves in \cite[Section~2]{Nie} to go from order $1/2$ to slightly smaller orders, and our last step is related to that argument. The comparison of resolvents and the sharp boundary term for smooth test functions, Proposition~\ref{tests}, do not depend on \cite{Nie}.
+
+For Dirichlet conditions the boundary term has the opposite sign, and the corresponding theorem bounds the Riesz means from above. For open sets of finite positive volume and finite distributional perimeter, this sharp bound for every positive order is \cite[Theorem~A1.1]{D}, with a characterization of the sets for which the limit exists and attains the bound. Its proof uses heat traces and Brownian paths, while the proof here compares resolvents.
+
+We make no assertion at order $\sigma=0$, that is, for the counting function of the eigenvalues and for P\'olya's conjecture. For infinite perimeter we have nothing new, and we do not characterize the sets of finite perimeter for which the limit exists and attains the bound.
+
+\subsection{Idea of the proof}
+Put $h=E^{-1/2}$ and $V=h^{-1}\Omega$. In these coordinates the energy is one and the boundary term has the size $h^{1-d}P$. Low energies of $H_V$ are large spectral values of the Neumann resolvent $(1+H_V)^{-1}$. An operator below this resolvent therefore gives a lower bound for the Riesz means.
+
+\emph{The comparison.} The Neumann resolvent acts on functions $f\in L^2(V)$, extended by zero to $\R^d$. The first candidate is the free resolvent $R=(1-\Delta)^{-1}$ of $\R^d$ compressed to $L^2(V)$. It lies below $(1+H_V)^{-1}$ and gives the correct volume term, but not the boundary term. On a half-space the Neumann resolvent is the compressed free resolvent plus a reflected kernel, and this second part is missing. We recover it from the variational formula for the Neumann resolvent. A trial function on $\R^d$ need not pay for its energy outside $V$. We bound this saving from below through a vector field $g$ supported outside $V$. For $g$ we take twice the part outside $V$ of the field $(Rf,\nabla Rf)$, smoothed by a short heat flow $e^{2\epsilon\Delta}$ and cut off outside $V$ once more. This gives a positive correction $S$ with
+\[
+ 0\le T:=(\text{compressed }R)+S\le(1+H_V)^{-1}
+\]
+for every open set $V$ (Lemma~\ref{comparison}). On a half-space $S$ converges to exactly the missing reflected part when $\epsilon\downarrow0$.
+
+\emph{The boundary.} For an integer $m>d/2$ the difference between $\Tr T^m$ and its volume term is an integral over $x\in V$ of a quantity that depends only on the set $V-x$ and is small when $x$ is far from the complement. By De Giorgi's theorem $V$ looks like a half-space near almost every point of its reduced boundary. So the integral is $h^{1-d}P$ times a half-space integral, up to a smaller error (Lemma~\ref{local}). The smoothing parameter $\epsilon$ stays fixed in this limit. It tends to zero afterwards, in the one-dimensional problems which the Fourier transform along the boundary of the half-space gives. The result is $\frac14h^{1-d}P\int_{\R^{d-1}}(1+|p|^2)^{-m}\dd p/(2\pi)^{d-1}$, one quarter of an integral over the frequencies along the boundary.
+
+\emph{From powers to Riesz means.} A smooth nonincreasing function of the energy with compact support is approximated by a polynomial in the resolvent with powers of degree at least $m$. The approximation makes two errors, one from the compression of $R$ and one from the correction $S$. Both are small multiples of the boundary scale $h^{1-d}$, because each is controlled by a difference of traces of $m$-th powers from which the volume term cancels (Proposition~\ref{tests}). In the last step smooth weights approach the weight $\sigma(1-t)^{\sigma-1}$ of a Riesz mean, which for $\sigma<1$ is singular at the energy one but always integrable. Nie's estimate shows that the counting function falls below its Weyl term by at most a constant times $h^{1-d}P$, and so the approximation costs little. This reaches every $\sigma>0$.
+
+\section{A local integration formula}\label{sec:local}
+For a measurable set $V$ write $V^c=\R^d\setminus V$ and $V-x=\{y:x+y\in V\}$, and let $H_s=\{y:y_d>-s\}$ for $s\ge0$. Here and below we distinguish the half-space $H_s$ with scalar subscript from the Laplacian $H_U$ with set subscript.
+
+\begin{lemma}\label{local}
+Let $a(V)$ be a real number for every measurable $V\subset\R^d$, rotation invariant and continuous in local $L^1$ convergence of indicators. Assume
+\[
+ |a(V)|\le b(V):=\int_{V^c} k(z)\dd z,\qquad
+ k>0\ \text{a.e.},\quad \int_{\R^d}(1+|z|)k(z)\dd z<\infty .
+\]
+For any measurable set $\Omega$ of finite volume and finite perimeter $P$,
+\[
+ \lim_{h\downarrow0}h^{d-1}\int_{h^{-1}\Omega} a(h^{-1}\Omega-x)\dd x
+       =P\int_0^\infty a(H_s)\dd s .
+\]
+\end{lemma}
+\begin{proof}
+Take $k$ radial by averaging over rotations. Set $g=a/b$ where $b>0$ and zero elsewhere. It is bounded by one and continuous wherever $b>0$. Write $\chi=\One_\Omega$, $\mu=|D\chi|$ and $D\chi=-n\mu$ with $n$ the outer normal. The left expression before passage to the limit is
+\[
+ \int k(z)\int g((\Omega-x)/h)
+       \frac{(\chi(x)-\chi(x+hz))_+}{h}\dd x\dd z .
+\]
+For fixed $z$ the positive measure in the inner integral is bounded above by
+\[
+ \int_0^1\int (z\cdot n(y))_+\,\delta_{y-thz}\dd\mu(y)\dd t .
+\]
+Indeed the corresponding signed identity follows by testing the distributional derivative along the segment. Taking positive parts gives the domination. The two positive measures differ by $o(1)$ in total variation as $h\downarrow0$. The signed difference quotient converges weakly on compactly supported smooth tests to $(z\cdot n)\mu$, so the lower limit of the positive mass is at least $\int (z\cdot n)_+\dd\mu$ by taking the supremum over tests between zero and one. This is the mass of the majorant. (The convergence of the mass is the known formula for the derivative of the covariogram at zero, see \cite{Galerne}.)
+
+At $\mu$-almost every $y$ the classical De Giorgi blow-up theorem (stated in \cite[p.~21]{BV}, and proved again below) gives
+$(\Omega-y)/h\to\{w:n(y)\cdot w<0\}$ in local measure. At $x=y-thz$ the limit is thus a half-space of depth $t z\cdot n(y)$ for $z\cdot n(y)>0$. It has positive $b$. Dominated convergence applies with majorant $P|z|k(z)$ after integration over $y,t$. By rotation invariance and setting $s=t z\cdot n(y)$, we get
+\[
+ P\int k(z)\int_0^{(z_d)_+} g(H_s)\dd s\dd z
+   =P\int_0^\infty b(H_s)g(H_s)\dd s .
+\]
+This also proves absolute integrability.
+\end{proof}
+
+For completeness we recall the blow-up argument. At $\mu$-almost every $y$ in its support the $\mu$-mean of $|n-n(y)|$ over $B_r(y)$ tends to zero. Write $m(r)$ for the smaller volume of the two phases there. At almost every sufficiently small radius,
+\[
+ c_d m(r)^{(d-1)/d}\le\mu(B_r(y))
+           \le 2|D\chi(B_r(y))| \le 2m'(r).
+\]
+The first bound is relative isoperimetry and the second follows from the mean normal. For the last, approximating the ball indicator by radial cutoffs expresses $D\chi(B_r(y))$ as the flux of $\chi$ times the radial unit vector on the sphere. Its norm is bounded by either phase's spherical measure. Both volumes are positive since $y$ belongs to the support, so integration gives $m(r)\ge c'_d r^d$. The sphere bound also gives $\mu(B_r(y))\le C_d r^{d-1}$ by monotonicity. Thus the rescaled indicators are locally precompact in $L^1$ by bounded variation compactness. Every limit has derivative in the direction $-n(y)$ times a positive measure by the mean normal property and the upper bound. It is therefore an indicator depending monotonically on that one coordinate. The lower volume bound at every scale forces the jump to be at zero.
+
+\section{Resolvent comparison}
+Work on $\R^d$ and use $X=\One_V$, $Y=1-X$ as multiplication operators on scalar and vector functions. Identify $L^2(V)$ with its zero extension. Put
+\[
+ D=(1,\nabla)^{\mathsf T},\quad R=(1-\Delta)^{-1},\quad
+ \Pi=DRD^*,\quad A=XRX,\quad J=YDRX .
+\]
+From here on $D$ is this operator, and no longer the distributional gradient of Section~\ref{sec:local}. Thus $\Pi$ is the orthogonal projection onto $D H^1(\R^d)$ in vector $L^2$. For $\epsilon>0$ let $F=e^{\epsilon\Delta}$ act componentwise and define
+\[
+ B=FJ,\qquad C=I-FY(I-\Pi)YF,\qquad
+ S=4B^*CB,\qquad T=A+S .
+\]
+We write $A_V,T_V$ when the set needs emphasis. Since $0\le C\le I$, $S$ is positive.
+
+\begin{lemma}\label{comparison}
+For every open $V$ and every $\epsilon>0$,
+\[
+ 0\le A\le T\le (1+H_V)^{-1}
+ \quad\text{on }L^2(V).
+\]
+\end{lemma}
+\begin{proof}
+For $f=Xf$ and any vector $g=Yg$, use $u\in H^1(\R^d)$ restricted to $V$ in the variational formula for the Neumann resolvent. Its quadratic form at $f$ is at least
+\[
+ \sup_u\{2\Re\langle f,u\rangle-\|Du\|^2+
+             2\Re\langle g,Du\rangle-\|g\|^2\}
+ =\langle f,Rf\rangle+2\Re\langle g,Jf\rangle
+                 -\langle g,(I-\Pi)g\rangle .
+\]
+Here the inequality uses $\|YDu\|^2\ge2\Re\langle g,Du\rangle-\|g\|^2$, and the supremum is obtained by orthogonal projection onto the range of $D$. Choosing $g=2YF^2Jf$ proves the assertion.
+\end{proof}
+
+\section{The boundary limit for powers}
+In this section and in Proposition~\ref{tests}, $\Omega$ is as in Theorem~\ref{main} with finite perimeter $P$. Take an integer $m>d/2$, $m\ge2$. The kernel $r$ of $R$ is positive, radial and even. Both $r$ and $|Dr|$ are integrable with a finite first moment. Indeed $r$ is the integral of the Gaussian heat kernels against $e^{-t}\dd t$, and the gradient kernels have $L^1$ norm $O(t^{-1/2})$. Write $r_j=r^{*j}$. Thus $r_j$ is the heat integral with weight $e^{-t}t^{j-1}/(j-1)!$, and $r_m(0)<\infty$.
+
+For $|V|<\infty$, $A$ is compact by frequency truncation, $B$ is Hilbert--Schmidt and $S$ is trace class. In fact a column of $B$ based at $x\in V$ has norm at most $\|F(\cdot)\|_2\|Dr\|_1$, writing $F(\cdot)$ for the scalar heat kernel. We prove the iterated limit
+\begin{equation}\label{power}
+ \lim_{\epsilon\downarrow0}\lim_{h\downarrow0}
+ h^{d-1}\big\{\Tr T_{h^{-1}\Omega}^m-|h^{-1}\Omega|r_m(0)\big\}
+   =\frac P4\int_{\R^{d-1}}(1+|p|^2)^{-m}\frac{\dd p}{(2\pi)^{d-1}} .
+\end{equation}
+
+\subsection{Compression of the free resolvent}
+The difference $|V|r_m(0)-\Tr A_V^m$ is the integral over $x\in V$ of $a_0(V-x)$, where
+\[
+ a_0(W)=\int\Big(1-\prod_{i=1}^{m-1}\One_W(z_i)\Big)
+         \prod_{i=1}^{m}r(z_i-z_{i-1})\dd z_1\cdots\dd z_{m-1},
+ \qquad z_0=z_m=0 .
+\]
+For the trace formula one may truncate the heat integral for $R$ to times at least $\delta>0$. The kernels are then bounded, and the cyclic integral follows from the Hilbert--Schmidt product formula. As $\delta\downarrow0$ the kernels increase and the operators increase in form order and converge in norm. Monotone convergence of the eigenvalue sums and integrals gives the formula.
+The integrand without the indicators has integral $r_m(0)$. This proves continuity by subsequences and dominated convergence. A union bound gives the majorant of Lemma~\ref{local} with
+$k=\sum_{j=1}^{m-1} r_j r_{m-j}$. It has finite mass by convolution and finite first moment by the heat formulas (the kernels decay exponentially outside the unit ball).
+
+\subsection{The correction}
+For $l+j=m-1$, $l,j\ge0$, use
+\[
+ T^m-A^m=\sum_{l+j=m-1}T^l S A^j.
+\]
+At a point of $V$ translated to zero, the diagonal of the summand on $W=V-x$ is the pairing
+\begin{equation}\label{column}
+ a_{lj}(W)=4\langle B T^l\delta_0,C B A^j\delta_0\rangle .
+\end{equation}
+All operators here use $W$, and the input is an interior column, so the initial factor $X$ on the point source is omitted. This convention defines the expression even when zero is a boundary point. The kernels are real. Integrating \eqref{column} gives the trace by pairing two Hilbert--Schmidt kernels. We give details on the columns to handle singular kernels and limiting half-spaces.
+
+The vector $v_j=B A^j\delta_0$ is the convolution by $F$ of a function supported on $W^c$ bounded in norm pointwise by $b_j=|Dr|*r_j$, with $r_0=\delta_0$. Hence
+\[
+ \|v_j\|_2\le\|F(\cdot)\|_2\int_{W^c} b_j .
+\]
+The function before the last convolution is continuous in $L^1$ under local $L^1$ convergence of indicators. This follows successively by convolution with integrable kernels and multiplication by indicators converging locally in measure, starting with $r$ or $Dr$ for the first kernel. Thus $v_j$ is continuous in $L^2$ by Young's inequality. Since $\|DR\|\le1$, we have $\|B\|\le1$ and $\|T\|\le5$ for every measurable $W$. All bounded operators in the definitions and their adjoints converge strongly by the same convergence of the multipliers. The identity
+\[
+ BT^l\delta_0=v_l+4\sum_{i=0}^{l-1} BT^{l-1-i}B^*C v_i
+\]
+therefore defines a continuous and uniformly bounded column for fixed $\epsilon,l$. These kernels represent the indicated operators by integrating first against bounded compactly supported inputs and then by density. In particular \eqref{column} satisfies Lemma~\ref{local} with a constant times $b_j$, which has finite mass and first moment. Rotation invariance follows by rotating the vector entries of $D$ as well as space.
+
+Consequently the inner limit in \eqref{power} equals
+\begin{equation}\label{flat}
+ P\int_0^\infty \left(-a_0(H_s)+\sum_{l+j=m-1}a_{lj}(H_s)\right)\dd s .
+\end{equation}
+
+\subsection{Flat calculation}
+Use the half-space $s>0$ and take Fourier transforms $\int_{\R^{d-1}}e^{-ip\cdot y}f(y)\dd y$ in the tangential variables $y$, so that inversion and Plancherel's formula carry the measure $\dd p/(2\pi)^{d-1}$. Write $\kappa=(1+|p|^2)^{1/2}$. In this subsection denote fibres by subscripts $p$. The free kernel is $r_p(s)=e^{-\kappa|s|}/(2\kappa)$, and $A_p$ is its compression to the positive half-line. Put $N_p$ equal to the Neumann resolvent there, with kernel
+\[
+  r_p(s-t)+r_p(s+t),\qquad s,t>0 .
+\]
+This follows by even reflection. The same formula with $r_p^{*m}$ holds for its $m$th power. 
+
+The integral multiplying $P$ in \eqref{flat} equals
+\begin{equation}\label{fibre}
+ \int_{\R^{d-1}}\!\left[
+   -\int_0^\infty \big(r_p^{*m}(0)-A_p^m(s,s)\big)\dd s
+     +\Tr(T_p^m-A_p^m)\right]\frac{\dd p}{(2\pi)^{d-1}} .
+\end{equation}
+For the first term use the cyclic kernel formula, integrating the tangential loop by Fourier inversion. This can also be done first for the heat truncations above, whose partial Fourier transforms increase to $r_p$ pointwise, and then by monotone convergence on the omitted paths. For the second term apply tangential Plancherel to the two $L^2$ columns in \eqref{column} and integrate in the normal coordinate. The partial transforms of $BA^j\delta_{(0,s)}$ are the corresponding fibre columns up to Fourier normalization, by the $L^1$ convolution formula above. The same holds for $BT^l$ by its finite expansion. To justify the trace and integration note that, on $t<0$,
+\[
+ (J_p f)(t)= (1,ip,\kappa)^{\mathsf T}
+       \frac{e^{\kappa t}}{2\kappa}\int_0^\infty e^{-\kappa s}f(s)\dd s .
+\]
+Thus $\|B_p\|_{\HS}^2\le\|J_p\|_{\HS}^2=1/(8\kappa^2)$.
+By Lemma~\ref{comparison}, $\|A_p\|,\|T_p\|\le\kappa^{-2}$ almost everywhere. Hence Cauchy--Schwarz in the normal coordinate bounds the integral of the absolute column pairing by
+$4\|B_p T_p^l\|_{\HS}\|B_p A_p^j\|_{\HS}\le\kappa^{-2m}/2$.
+This is integrable in $p$.
+
+On the range of $J_p$ the compression $Y\Pi_pY$ equals one half times the identity. Indeed $D_p=(1,ip,\partial_t)^{\mathsf T}$, and for $w=e^{\kappa t}$,
+\[
+ D_p^*(\One_{t<0}D_pw)=\kappa\delta_0,\qquad
+ (R_p\kappa\delta_0)(t)=\tfrac12e^{\kappa t}\quad(t<0).
+\]
+Since $F_p$ tends strongly to the identity and $J_p$ has rank one,
+\[
+ S_p\longrightarrow 4J_p^*(Y\Pi_pY)J_p=2J_p^*J_p=N_p-A_p
+\]
+in trace norm as $\epsilon\downarrow0$. The last equality follows by the displayed kernel for $J_p$. Thus the trace term in \eqref{fibre} tends to $\Tr(N_p^m-A_p^m)$, with integrable domination as above. The latter trace equals the integral of the diagonal difference by expanding in the rank-one kernel $N_p-A_p$ and integrating each product. All its kernels are nonnegative. Also $0\le A_p^m(s,s)\le r_p^{*m}(0)$ by removing the half-line restrictions in the convolution, and the first integral in \eqref{fibre} is finite for every $p$ by the union bound used for $a_0$. Combining the two terms therefore gives
+\[
+ \int_0^\infty r_p^{*m}(2s)\dd s=\tfrac14\kappa^{-2m}.
+\]
+This proves \eqref{power}.
+
+\section{From powers to spectral averages}
+\begin{proposition}\label{tests}
+Let $\Omega$ be as in Theorem~\ref{main} with finite perimeter $P$. For every smooth nonincreasing $q:[0,\infty)\to\R$ with compact support,
+\[
+ \liminf_{h\downarrow0}h^{d-1}\left(\Tr q(H_{h^{-1}\Omega})
+       - |h^{-1}\Omega|\int_{\R^d}q(|p|^2)\frac{\dd p}{(2\pi)^d}\right)
+ \ge \frac P4 \int_{\R^{d-1}}q(|p|^2)\frac{\dd p}{(2\pi)^{d-1}} .
+\]
+\end{proposition}
+\begin{proof}
+Set $f(t)=q(t^{-1}-1)$ on $(0,1]$, extended by zero at zero. This function is nonnegative, nondecreasing and smooth. It vanishes near zero. For $V=h^{-1}\Omega$ the variational principle gives $\Tr q(H_V)\ge\Tr f(T_V)$ by comparing spectral counts with Lemma~\ref{comparison}. We need trace monotonicity only, and $H_V$ need not have discrete spectrum. The volume term is $\Tr X f(R) X$ by the Fourier multiplier formula.
+
+Fix an integer $m>d/2$ with $m\ge2$. For any $\eta>0$ choose a polynomial $p_0$ consisting of powers of degrees at least $m$ so that $g=f-p_0$ satisfies
+\[
+ |g''(t)|\le \eta m(m-1)t^{m-2},\quad
+ |g'(t)|\le \eta m t^{m-1},\quad |g(t)|\le\eta t^m .
+\]
+Approximate $f''(t)/t^{m-2}$ uniformly and integrate twice. The approximation makes two separate errors. For the compression of $R$, by scalar Jensen applied to the spectral measure of $R$ at each unit eigenvector of $A$ in $L^2(V)$ and the two convex functions $\eta t^m\pm g(t)$,
+\[
+ |\Tr g(A)-\Tr Xg(R)X|\le
+       \eta\big(\Tr XR^m X-\Tr A^m\big).
+\]
+The compressed resolvent is injective there. All traces converge absolutely by the power bounds. For the correction $S$, by the eigenvalue ordering and monotonicity of $\eta t^m\pm g(t)$,
+\[
+ |\Tr g(T)-\Tr g(A)|\le \eta\big(\Tr T^m-\Tr A^m\big).
+\]
+After multiplication by $h^{d-1}$ the coefficients of $\eta$ on the right have finite iterated limits by \eqref{flat} and \eqref{power}. The half-space formula for $p_0$ follows by linearity from \eqref{power}, and the error in the corresponding tangential integral is bounded by $\eta\int(1+|p|^2)^{-m}\dd p/(2\pi)^{d-1}$. Taking the lower limit in $h$, then sending $\epsilon$ to zero and finally $\eta$ to zero proves the proposition.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+For $t>0$ put $N(V,t)=\operatorname{rank}\One_{[0,t)}(H_V)$ and
+\[
+ Z_h(t)=h^{d-1}\big(N(h^{-1}\Omega,t)-L_{0,d}|h^{-1}\Omega|t^{d/2}\big).
+\]
+For finite perimeter the one-sided bound \cite[Theorem 1.3, (6)]{Nie} gives
+\begin{equation}\label{nie}
+ Z_h(t)\ge -C_d P\,t^{(d-1)/2}.
+\end{equation}
+Indeed Nie bounds the volume loss inside the Weyl expression by $3500d$ times
+\[
+ |V|-\langle\One_V,e^{\Delta/t}\One_V\rangle
+ =\tfrac12\int_{\R^d}(4\pi/t)^{-d/2}e^{-t|z|^2/4}
+       \|\One_V(\cdot+z)-\One_V\|_1\dd z
+ \le C_d t^{-1/2}\Per(V).
+\]
+Here we used the translation estimate for indicators of finite perimeter, also obtained by the segment formula in Lemma~\ref{local}. Apply this to $V=h^{-1}\Omega$.
+
+For $0\le w\in C_c^\infty((0,1))$ insert $q(s)=\int_s^\infty w(t)\dd t$ in Proposition~\ref{tests}. Layer integration yields
+\[
+ \liminf_{h\downarrow0}\int_0^1 w(t)Z_h(t)\dd t
+   \ge \tfrac P4 L_{0,d-1}\int_0^1 w(t)t^{(d-1)/2}\dd t .
+\]
+For any fixed $\sigma>0$ approximate $w_\sigma(t)=\sigma(1-t)^{\sigma-1}$ from below on $(0,1)$ by these tests in $L^1$. Estimate \eqref{nie} bounds the loss by $C_d P\|w_\sigma-w\|_1$, uniformly in $h$. The inequality follows for $w_\sigma$, whose layer integral gives exactly the stated Riesz means and constants by scaling. If a trace is infinite the lower bounds hold in the extended sense. For infinite perimeter the range stated in the theorem follows directly from \cite[Corollary 1.2, (4)]{Nie}.
+\end{proof}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{FL} R. L. Frank and S. Larson, \emph{Riesz means asymptotics for Dirichlet and Neumann Laplacians on Lipschitz domains}, Invent. Math. \textbf{241} (2025), 999--1079, \href{https://arxiv.org/abs/2407.11808}{arXiv:2407.11808}.
+\bibitem{Galerne} B. Galerne, \emph{Computation of the perimeter of measurable sets via their covariogram. Applications to random sets}, Image Anal. Stereol. \textbf{30} (2011), 39--51.
+\bibitem{G} D. Goel, \emph{P\'olya's (1954) Conjecture Holds for Sums of Dirichlet Eigenvalues on Every Finite-Volume Open Set}, version 3, December 2026, \href{https://doi.org/10.5281/zenodo.25678838}{doi:10.5281/zenodo.25678838}.
+\bibitem{D} D. Goel, \emph{A Positive Fraction of Every Drum's Modes Obeys P\'olya's (1954) Conjecture, and So Do All Riesz Means from Order 19/20}, version 3, December 2026, \href{https://doi.org/10.5281/zenodo.25701028}{doi:10.5281/zenodo.25701028}.
+\bibitem{BV} W. G\'orny, \emph{Functions of bounded variation and their applications}, \href{https://www.mat.univie.ac.at/~wgorny/VSM_lecture_BV_functions.pdf}{lecture notes}, University of Vienna, 2025.
+\bibitem{Kroger} P. Kr\"oger, \emph{Upper bounds for the Neumann eigenvalues on a bounded domain in Euclidean space}, J. Funct. Anal. \textbf{106} (1992), 353--357.
+\bibitem{Nie} Z. Nie, \emph{Sharp Neumann Riesz means below order one half on arbitrary open sets}, version 1.0, 27 December 2026, \href{https://github.com/GhoulRabbit/neumann-riesz-means-below-half/blob/60af477bb2265b513043adaa09f4400b68295895/paper.pdf}{preprint}.
+\end{thebibliography}
+\end{document}
