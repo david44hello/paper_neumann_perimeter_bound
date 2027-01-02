@@ -1,0 +1,17 @@
+{
+  "challenge_module": "RegistryChallenge",
+  "solution_module": "RegistrySolution",
+  "definition_names": [],
+  "theorem_names": [
+    "NeumannPerim.Paper.lemma_local",
+    "NeumannPerim.Paper.lemma_comparison",
+    "NeumannPerim.Paper.proposition_tests",
+    "NeumannPerim.Paper.theorem_main_finite_perimeter",
+    "NeumannPerim.Paper.corollary_conj"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}
